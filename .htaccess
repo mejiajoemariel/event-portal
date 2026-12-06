@@ -1,0 +1,12 @@
+# Hostinger (LiteSpeed/Apache). Remove the HTTPS block only when testing on your own computer.
+Options -Indexes
+DirectoryIndex index.php
+
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+<FilesMatch "^\.|\.(sql|md|log|sample\.php|bak)$">
+  Require all denied
+</FilesMatch>
