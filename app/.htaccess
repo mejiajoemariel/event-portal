@@ -1,0 +1,2 @@
+# Used only if the app folder ends up inside the public folder. Blocks all direct web access.
+Require all denied
