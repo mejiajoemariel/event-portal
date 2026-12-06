@@ -4,6 +4,7 @@
 //   php m.php cfg <db password>            new server: write app/config.php
 //   php m.php exp <token> <passphrase>     old server: write an encrypted bundle of the database and storage/
 //   php m.php imp <token> <passphrase>     new server: download the bundle and load it
+//   php m.php chk                         new server: count rows and files
 //   php m.php rm  <token>                  old server: delete the bundle
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { exit; }
@@ -92,6 +93,18 @@ if ($mode === 'imp' && $okTok($tok) && strlen($pass) >= 16) {
         $f++;
     }
     echo "Imported $n statements and $f files\n";
+    exit;
+}
+
+if ($mode === 'chk') {
+    $pdo = $pdoFor(NEW_BASE);
+    $out = [];
+    foreach (['users', 'students', 'payments', 'events', 'disbursements'] as $t) {
+        try { $out[] = "$t=" . $pdo->query("SELECT COUNT(*) FROM `$t`")->fetchColumn(); } catch (Throwable) { $out[] = "$t=?"; }
+    }
+    $n = 0;
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(NEW_BASE . '/storage', FilesystemIterator::SKIP_DOTS)) as $f) { $n += $f->isFile() ? 1 : 0; }
+    echo implode(' ', $out) . " storage_files=$n\n";
     exit;
 }
 
