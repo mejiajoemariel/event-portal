@@ -20,8 +20,9 @@ if (str_starts_with($page, 'att') || $page === 'attendance' || $page === 'myatte
         exit;
     }
 }
-if ((str_starts_with($page, 'att') || in_array($page, ['attendance', 'myattendance', 'reports', 'notifications'], true)) && att_ready()) {
-    att_autoclose();                                       // activity sheets close by themselves after 20 minutes
+if ((str_starts_with($page, 'att') || in_array($page, ['attendance', 'myattendance', 'reports', 'notifications', 'home'], true)) && att_ready()) {
+    att_autoopen();                                        // an activity's attendance opens at its start time ...
+    att_autoclose();                                       // ... and closes by itself 20 minutes later
 }
 if (in_array($page, ['positions', 'switch', 'collect', 'sheet', 'collect_mark', 'collect_amount', 'collect_review', 'collections', 'collection'], true) && !phase6_ready()) {
     $u = current_user();

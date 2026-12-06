@@ -7,35 +7,19 @@ if (!$me['section']) {
 }
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
-    $actId = (int)($_POST['activity'] ?? 0);
-    $eid = (int)($_POST['event'] ?? 0);
+    $actId = 0;                                                          // activities open by themselves at their start time
     $closes = null;
-    if ($actId) {                                                        // attendance for one activity: 20 minutes
-        $a = act_load($actId);
-        if (!$a || (int)$a['term_id'] !== (int)$term['id'] || $a['event_status'] !== 'open') {
-            flash('error', 'That activity is not open for attendance.');
-            redirect('attendance');
-        }
-        [$ok, $why] = act_open_window($a);
-        if (!$ok) {
-            flash('error', 'You cannot open this attendance now. ' . $why . '.');
-            redirect('attendance');
-        }
-        $eid = (int)$a['event_id'];
-        $closes = date('Y-m-d H:i:s', time() + ATT_WINDOW_MIN * 60);
-        $label = $a['event_name'] . ' – ' . $a['name'];
-    } else {                                                             // the whole event (events without activities)
-        $ev = q("SELECT * FROM events WHERE id = ? AND term_id = ? AND status = 'open'", [$eid, $term['id']])->fetch();
-        if (!$ev || q('SELECT 1 FROM event_activities WHERE event_id = ?', [$eid])->fetch()) {
-            flash('error', 'That event is not open for attendance.');
-            redirect('attendance');
-        }
-        if ($ev['event_date'] !== null && $ev['event_date'] > date('Y-m-d')) {
-            flash('error', 'This event is on ' . fmt_date($ev['event_date']) . '. You can record attendance on the day of the event.');
-            redirect('attendance');
-        }
-        $label = $ev['name'];
+    $eid = (int)($_POST['event'] ?? 0);
+    $ev = q("SELECT * FROM events WHERE id = ? AND term_id = ? AND status = 'open'", [$eid, $term['id']])->fetch();
+    if (!$ev || q('SELECT 1 FROM event_activities WHERE event_id = ?', [$eid])->fetch()) {
+        flash('error', 'That event is not open for attendance.');
+        redirect('attendance');
     }
+    if ($ev['event_date'] !== null && $ev['event_date'] > date('Y-m-d')) {
+        flash('error', 'This event is on ' . fmt_date($ev['event_date']) . '. You can record attendance on the day of the event.');
+        redirect('attendance');
+    }
+    $label = $ev['name'];
     try {
         q('INSERT INTO attendance_sheets (event_id, activity_id, section, status, opened_by, opened_at, closes_at) VALUES (?,?,?,?,?,?,?)',
             [$eid, $actId, $me['section'], 'open', $me['id'], now(), $closes]);
@@ -54,8 +38,4 @@ $acts = q("SELECT act.*, ev.name AS event_name, s.id AS sheet_id, s.status AS sh
            FROM event_activities act JOIN events ev ON ev.id = act.event_id AND ev.term_id = ? AND ev.status = 'open'
            LEFT JOIN attendance_sheets s ON s.activity_id = act.id AND s.section = ?
            ORDER BY act.starts_at, act.id", [$term['id'], $me['section']])->fetchAll();
-foreach ($acts as &$a) {
-    [$a['can_open'], $a['why']] = act_open_window($a);
-}
-unset($a);
 render('attendance', compact('term', 'events', 'acts'), 'Take attendance');

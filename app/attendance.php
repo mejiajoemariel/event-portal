@@ -5,9 +5,7 @@ declare(strict_types=1);
 // a closed sheet is the official record.
 
 const ATT_STATUS = ['present' => ['Present', 'ok'], 'late' => ['Late', 'warn'], 'excused' => ['Excused', 'info'], 'absent' => ['Absent', 'bad']];
-const ATT_WINDOW_MIN    = 20;    // an activity sheet closes by itself this many minutes after it is opened
-const ATT_OPEN_EARLY_MIN = 30;   // a president may open it this many minutes before the activity starts
-const ATT_OPEN_LATE_MIN = 180;   // ... and no later than this many minutes after it starts
+const ATT_WINDOW_MIN    = 20;    // an activity's attendance opens at its start time and closes this many minutes later
 const ATT_DISPUTE_HOURS = 24;    // a student may report a wrong mark for this long after the sheet closes
 
 /** Closes every activity sheet whose 20 minutes are over. Students not marked by then are recorded as Absent. */
@@ -44,18 +42,37 @@ function act_load(int $id): ?array
     return $a ?: null;
 }
 
-/** [can open now, reason when not] for a class president and an activity. */
-function act_open_window(array $a): array
+/** Opens the attendance of every activity whose start time has come, for every section, at the same time.
+ *  The window is the start time plus 20 minutes; att_autoclose() then closes it. */
+function att_autoopen(): void
 {
-    $start = strtotime($a['starts_at']);
-    $t = time();
-    if ($t < $start - ATT_OPEN_EARLY_MIN * 60) {
-        return [false, 'Opens ' . date('M j, g:i A', $start - ATT_OPEN_EARLY_MIN * 60)];
+    $due = q("SELECT act.id, act.event_id, act.name, act.starts_at, act.created_by, ev.term_id, ev.name AS event_name
+              FROM event_activities act JOIN events ev ON ev.id = act.event_id AND ev.status = 'open'
+              JOIN terms t ON t.id = ev.term_id AND t.is_current = 1
+              WHERE act.starts_at <= ? AND EXISTS (SELECT 1 FROM enrollments en WHERE en.term_id = ev.term_id AND en.status = 'enrolled'
+                    AND NOT EXISTS (SELECT 1 FROM attendance_sheets s WHERE s.activity_id = act.id AND s.section = en.section))", [now()])->fetchAll();
+    foreach ($due as $a) {
+        $closes = date('Y-m-d H:i:s', strtotime($a['starts_at']) + ATT_WINDOW_MIN * 60);
+        $secs = q("SELECT DISTINCT en.section FROM enrollments en WHERE en.term_id = ? AND en.status = 'enrolled'
+                   AND NOT EXISTS (SELECT 1 FROM attendance_sheets s WHERE s.activity_id = ? AND s.section = en.section)", [$a['term_id'], $a['id']])->fetchAll(PDO::FETCH_COLUMN);
+        $made = 0;
+        foreach ($secs as $sec) {
+            try {
+                q("INSERT INTO attendance_sheets (event_id, activity_id, section, status, opened_by, opened_at, closes_at) VALUES (?,?,?,'open',?,?,?)",
+                    [$a['event_id'], $a['id'], $sec, $a['created_by'], $a['starts_at'], $closes]);
+                $made++;
+            } catch (Throwable $e) {
+                // another request opened it at the same moment
+            }
+        }
+        if ($made && $closes > now()) {
+            notify_roles(['class_officer'], 'activity_open', 'activity', (int)$a['id'], 'Attendance is open: ' . $a['name'],
+                $a['event_name'] . ' · until ' . fmt_time($closes) . '. Mark your section and upload the group photo.');
+        }
+        if ($made) {
+            audit(null, 'attendance_auto_opened', 'activity', (int)$a['id'], ['activity' => $a['name'], 'sections' => $made, 'closes_at' => $closes]);
+        }
     }
-    if ($t > $start + ATT_OPEN_LATE_MIN * 60) {
-        return [false, 'Too late to open'];
-    }
-    return [true, ''];
 }
 
 function fmt_dt(?string $dt): string

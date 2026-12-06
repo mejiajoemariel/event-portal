@@ -3,7 +3,7 @@
 <?php if ($acts): ?>
 <div class="card">
   <h2>Activities</h2>
-  <p class="hint">Open the attendance at the venue. You have <?= ATT_WINDOW_MIN ?> minutes: mark everyone and upload a group photo of the section. Anyone not marked when time runs out is recorded as Absent.</p>
+  <p class="hint">Attendance opens by itself at the activity's start time and stays open for <?= ATT_WINDOW_MIN ?> minutes. Mark everyone and upload a group photo of the section before it closes. Anyone not marked is recorded as Absent.</p>
 <?php foreach ($acts as $a): ?>
   <div class="row-item">
     <span><strong><?= e($a['name']) ?></strong> <small class="subtle">(<?= e($a['event_name']) ?>)</small><br><small class="subtle"><?= e(fmt_dt($a['starts_at'])) ?> · <?= e($a['venue']) ?></small></span>
@@ -11,10 +11,8 @@
     <?php if ($a['sheet_id']): $open = $a['sheet_status'] === 'open'; ?>
       <span class="tag <?= $open ? 'warn' : 'ok' ?>"><?= $open ? 'Open until ' . e(fmt_time($a['closes_at'])) : 'Closed' ?></span>
       <a class="btn small" href="<?= e(url('att_sheet', ['id' => $a['sheet_id']])) ?>"><?= $open ? 'Continue' : 'View' ?></a>
-    <?php elseif (!$a['can_open']): ?>
-      <span class="subtle"><?= e($a['why']) ?></span>
     <?php else: ?>
-      <form method="post" action="<?= e(url('attendance')) ?>" data-confirm="Start the <?= ATT_WINDOW_MIN ?>-minute attendance for <?= e($a['name']) ?> now? The timer cannot be paused."><?= csrf_field() ?><input type="hidden" name="activity" value="<?= (int)$a['id'] ?>"><button class="btn small" type="submit">Start attendance</button></form>
+      <span class="subtle">Opens <?= e(date('Y-m-d', strtotime($a['starts_at'])) === date('Y-m-d') ? 'at ' . fmt_time($a['starts_at']) : fmt_dt($a['starts_at'])) ?></span>
     <?php endif; ?>
     </div>
   </div>

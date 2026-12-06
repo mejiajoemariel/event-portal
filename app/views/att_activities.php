@@ -1,5 +1,5 @@
 <h1>Activities</h1>
-<p class="sub"><?= e(term_label($term)) ?> · Class presidents take attendance per activity. Each sheet stays open for <?= ATT_WINDOW_MIN ?> minutes, then closes by itself.</p>
+<p class="sub"><?= e(term_label($term)) ?> · Attendance opens for every section at the activity's start time and closes by itself <?= ATT_WINDOW_MIN ?> minutes later.</p>
 <?php if (!$events): ?><div class="flash info">There is no event yet. Create the event first under Events and fees.</div><?php else: ?>
 <form method="get" action="index.php" class="card bar"><input type="hidden" name="p" value="att_activities">
   <div><label for="ev">Event</label><select id="ev" name="event"><?php foreach ($events as $x): ?><option value="<?= (int)$x['id'] ?>" <?= $ev && (int)$ev['id'] === (int)$x['id'] ? 'selected' : '' ?>><?= e($x['name']) ?></option><?php endforeach; ?></select></div>
@@ -36,7 +36,7 @@
     <div class="full"><button class="btn" type="submit"><?= $edit ? 'Save changes' : 'Add activity' ?></button>
       <?php if ($edit): ?><a class="btn alt" href="<?= e(url('att_activities', ['event' => $ev['id']])) ?>">Cancel</a><?php endif; ?></div>
   </form>
-  <p class="hint">Class presidents can open attendance from <?= ATT_OPEN_EARLY_MIN ?> minutes before the start time until <?= intdiv(ATT_OPEN_LATE_MIN, 60) ?> hours after. Once opened, they have <?= ATT_WINDOW_MIN ?> minutes and must upload a group photo of the section. Anyone not marked when time runs out is recorded as Absent.</p>
+  <p class="hint">The start time is the attendance time. At that moment attendance opens by itself for all class presidents and stays open for <?= ATT_WINDOW_MIN ?> minutes (for example 8:00 to 8:<?= sprintf('%02d', ATT_WINDOW_MIN) ?> AM). They must mark everyone and upload a group photo. Anyone not marked when it closes is recorded as Absent.</p>
 </div>
 <?php endif; ?>
 <?php endif; ?>
