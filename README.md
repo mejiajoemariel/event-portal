@@ -312,7 +312,7 @@ Update to 10g: each expense line now records the **store name** and **receipt / 
 
 ### 10l. Activities and activity attendance
 - **Program chair → Activities:** add each activity of an event (name, date and start time, venue). It can be edited until attendance is taken, then only the name and venue.
-- **Class president → Take attendance:** an activity can be opened from 30 minutes before its start until 3 hours after. Once opened, the sheet stays open for **20 minutes** and then closes by itself. Students not marked by then are recorded as Absent.
+- **Attendance time = the activity's start time.** At that moment attendance opens by itself for every section, stays open for **20 minutes**, then closes by itself. Class presidents get a bell notice. Students not marked by then are recorded as Absent. A start time must be later than now when it is set.
 - **Group photo:** the president must upload a photo of the section during the 20 minutes before submitting. Staff see it in the sheet and in Attendance reports (a sheet without one is flagged).
 - **Student reports (disputes):** under My attendance, a student can report their own wrong mark within 24 hours of submission. The program chair accepts (the mark is changed) or rejects with a reason under **Attendance disputes**, which also counts accepted corrections per class president.
 - Events without activities keep the old whole-event attendance.

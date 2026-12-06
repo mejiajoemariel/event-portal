@@ -44,6 +44,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $err = 'Enter a valid date and time.';
     } elseif (mb_strlen($venue) < 2) {
         $err = 'Enter the venue.';
+    } elseif ($dt->format('Y-m-d H:i:00') <= now() && !($id && ($old = act_load($id)) && $old['starts_at'] === $dt->format('Y-m-d H:i:00'))) {
+        $err = 'The start time has already passed. Attendance opens at the start time, so choose a time later than now.';
     }
     if ($err) {
         flash('error', $err);
@@ -67,8 +69,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         q('INSERT INTO event_activities (event_id, name, starts_at, venue, created_by, created_at) VALUES (?,?,?,?,?,?)', [$eid, $name, $startsAt, $venue, $me['id'], now()]);
         $nid = (int)db()->lastInsertId();
         audit((int)$me['id'], 'activity_added', 'activity', $nid, ['event' => $ev['name'], 'name' => $name, 'starts_at' => $startsAt, 'venue' => $venue]);
-        notify_roles(['class_officer'], 'activity', 'activity', $nid, 'New activity: ' . $name, $ev['name'] . ' · ' . fmt_dt($startsAt) . ' · ' . $venue);
-        flash('ok', 'Activity added. Class presidents can open attendance from ' . ATT_OPEN_EARLY_MIN . ' minutes before it starts.');
+        notify_roles(['class_officer'], 'activity', 'activity', $nid, 'New activity: ' . $name, $ev['name'] . ' · ' . fmt_dt($startsAt) . ' · ' . $venue . ' · attendance opens at the start time for ' . ATT_WINDOW_MIN . ' minutes');
+        flash('ok', 'Activity added. Attendance opens by itself at ' . fmt_dt($startsAt) . ' and closes ' . ATT_WINDOW_MIN . ' minutes later.');
     }
     redirect('att_activities', ['event' => $eid]);
 }
