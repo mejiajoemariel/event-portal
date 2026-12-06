@@ -101,6 +101,12 @@ function notif_seen(int $uid, string $refType, int $refId): void
 
 function notif_url(array $n): string
 {
+    if ($n['ref_type'] === 'att_dispute') {
+        return url($n['kind'] === 'att_dispute_done' ? 'myattendance' : 'att_disputes');
+    }
+    if ($n['ref_type'] === 'activity') {
+        return url('attendance');
+    }
     if ($n['ref_type'] === 'batch') {
         return url('collection', ['id' => $n['ref_id']]);
     }

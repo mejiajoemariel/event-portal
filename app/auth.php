@@ -19,17 +19,17 @@ const ROLES = [
 const MENUS = [
     'admin' => [
         ['Users and roles', 'users', 1], ['Site activity', 'activity', 1], ['Audit log', 'audit', 1],
-        ['Students', 'students', 2], ['Officer positions', 'positions', 6], ['Attendance reports', 'att_report', 6], ['Reports', 'reports', 7], ['Upload class list', 'import', 2], ['Terms and settings', 'terms', 2], ['Events and fees', 'events', 3], ['System upgrade', 'upgrade', 5], ['Go-live check and backup', 'health', 8],
+        ['Students', 'students', 2], ['Officer positions', 'positions', 6], ['Activities', 'att_activities', 6], ['Attendance reports', 'att_report', 6], ['Attendance disputes', 'att_disputes', 6], ['Reports', 'reports', 7], ['Upload class list', 'import', 2], ['Terms and settings', 'terms', 2], ['Events and fees', 'events', 3], ['System upgrade', 'upgrade', 5], ['Go-live check and backup', 'health', 8],
     ],
     'chair' => [
         ['Collection dashboard', 'dashboard', 4], ['Unpaid and overdue list', 'unpaid', 4], ['Approve fees', 'fees', 3], ['Events and fees', 'events', 3], ['Payments', 'payments', 3],
         ['Approve disbursements', 'approvals', 5], ['Disbursements', 'disbursements', 5], ['Liquidations', 'liquidations', 5], ['Budgets', 'budgets', 5], ['Collection sheets', 'collections', 6],
-        ['Attendance reports', 'att_report', 6], ['Reports', 'reports', 7], ['Site activity', 'activity', 1], ['Audit log', 'audit', 1],
+        ['Activities', 'att_activities', 6], ['Attendance reports', 'att_report', 6], ['Attendance disputes', 'att_disputes', 6], ['Reports', 'reports', 7], ['Site activity', 'activity', 1], ['Audit log', 'audit', 1],
     ],
     'vice_president' => [['Approve disbursements', 'approvals', 5], ['Disbursements', 'disbursements', 5], ['Liquidation reports', 'liquidations', 5], ['Budgets', 'budgets', 5], ['Where the money goes', 'transparency', 4]],
     'org_adviser'    => [
         ['Collection dashboard', 'dashboard', 4], ['Unpaid and overdue list', 'unpaid', 4], ['Approve disbursements', 'approvals', 5], ['Disbursements', 'disbursements', 5], ['Liquidations', 'liquidations', 5],
-        ['Budgets', 'budgets', 5], ['Events and fees', 'events', 3], ['Payments', 'payments', 3], ['Collection sheets', 'collections', 6], ['Attendance reports', 'att_report', 6], ['Reports', 'reports', 7],
+        ['Budgets', 'budgets', 5], ['Events and fees', 'events', 3], ['Payments', 'payments', 3], ['Collection sheets', 'collections', 6], ['Activities', 'att_activities', 6], ['Attendance reports', 'att_report', 6], ['Attendance disputes', 'att_disputes', 6], ['Reports', 'reports', 7],
         ['Site activity', 'activity', 1], ['Audit log', 'audit', 1], ['Where the money goes', 'transparency', 4],
     ],
     'governor'       => [['New disbursement request', 'dreq', 5], ['My requests', 'disbursements', 5], ['Budgets', 'budgets', 5], ['Where the money goes', 'transparency', 4]],

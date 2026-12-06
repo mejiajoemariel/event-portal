@@ -1,5 +1,30 @@
-<h1><?= e($s['event_name']) ?> <span class="tag <?= $s['status'] === 'closed' ? 'ok' : 'warn' ?>"><?= $s['status'] === 'closed' ? 'Closed' : 'In progress' ?></span></h1>
-<p class="sub"><?= e($s['section']) ?> · <?= $s['event_date'] ? e(fmt_date($s['event_date'])) . ' · ' : '' ?>opened by <?= e($s['opened_name']) ?><?= $s['status'] === 'closed' ? ' · closed by ' . e($s['closed_name']) . ' ' . e(fmt_date($s['closed_at'])) : '' ?></p>
+<?php $isAct = (int)$s['activity_id'] > 0; ?>
+<h1><?= e(att_title($s)) ?> <span class="tag <?= $s['status'] === 'closed' ? 'ok' : 'warn' ?>"><?= $s['status'] === 'closed' ? 'Closed' : 'In progress' ?></span></h1>
+<p class="sub"><?= e($s['section']) ?> · <?php if ($isAct): ?><?= e(fmt_dt($s['act_starts'])) ?> · <?= e($s['act_venue']) ?> · <?php elseif ($s['event_date']): ?><?= e(fmt_date($s['event_date'])) ?> · <?php endif; ?>opened by <?= e($s['opened_name']) ?> at <?= e(fmt_time($s['opened_at'])) ?><?php if ($s['status'] === 'closed'): ?> · <?= $s['auto_closed'] ? 'closed automatically at ' . e(fmt_time($s['closed_at'])) : 'closed by ' . e((string)$s['closed_name']) . ' at ' . e(fmt_time($s['closed_at'])) ?><?php endif; ?></p>
+<?php if ($s['status'] === 'open' && $s['closes_at']): ?>
+<div class="flash info timer" data-closes="<?= e((string)strtotime($s['closes_at'])) ?>" data-now="<?= time() ?>">Closes at <?= e(fmt_time($s['closes_at'])) ?> <strong class="left"></strong></div>
+<?php endif; ?>
+<?php if ($isAct && $s['status'] === 'closed' && $s['auto_closed']): ?><div class="flash info">Time ran out before the class president submitted. Anyone not marked was recorded as Absent.</div><?php endif; ?>
+<?php if ($isAct): ?>
+<div class="card gphoto">
+  <h2>Group photo</h2>
+  <?php if ($s['photo_path']): ?>
+    <a href="<?= e(url('att_photo', ['id' => $s['id']])) ?>" target="_blank" rel="noopener"><img src="<?= e(url('att_photo', ['id' => $s['id']])) ?>" alt="Group photo of <?= e($s['section']) ?>"></a>
+    <p class="hint">Uploaded at <?= e(fmt_time($s['photo_at'])) ?>.<?= $canMark ? ' You can replace it while the attendance is open.' : '' ?></p>
+  <?php elseif (!$canMark): ?>
+    <p><span class="tag bad">No group photo</span></p>
+  <?php endif; ?>
+  <?php if ($canMark): ?>
+  <form method="post" action="<?= e(url('att_photo')) ?>" enctype="multipart/form-data">
+    <?= csrf_field() ?><input type="hidden" name="sheet" value="<?= (int)$s['id'] ?>">
+    <label for="gp"><?= $s['photo_path'] ? 'Replace the photo' : 'Take a photo of the whole section at the venue' ?></label>
+    <input id="gp" type="file" name="photo" accept="image/*" capture="environment" required>
+    <button class="btn small" type="submit">Upload photo</button>
+  </form>
+  <p class="hint">Required before you can submit. Everyone you mark Present or Late should be in the photo.</p>
+  <?php endif; ?>
+</div>
+<?php endif; ?>
 <?php if ($s['reopen_count']): ?><div class="flash info">Reopened <?= (int)$s['reopen_count'] ?> time(s). Last reason: <?= e($s['reopen_reason']) ?></div><?php endif; ?>
 <div class="sheetbar">
   <div class="acount">
@@ -37,14 +62,13 @@
 <?php if (!$roster): ?><p class="subtle">No enrolled students in this section.</p><?php endif; ?>
 </div>
 <?php if ($canMark): ?>
-<form method="post" action="<?= e(url('att_close')) ?>" class="card" data-confirm="Close this attendance? Only the program chair can reopen it.">
+<form method="post" action="<?= e(url('att_close')) ?>" class="card" data-confirm="Submit this attendance? Only the program chair can reopen it.">
   <?= csrf_field() ?><input type="hidden" name="sheet" value="<?= (int)$s['id'] ?>">
   <h2>Finish</h2>
-  <p class="hint">Everyone must be marked first. Check the photos against who is in the room. A closed sheet is the official record.</p>
+  <p class="hint">Everyone must be marked first<?= $isAct ? ' and the group photo uploaded' : '' ?>. Check the photos against who is in the room. A closed sheet is the official record.</p>
   <label class="check"><input type="checkbox" name="confirm" value="1" required> I checked this attendance and it is correct.</label>
-  <button class="btn" type="submit">Close attendance</button>
+  <button class="btn" type="submit">Submit attendance</button>
 </form>
-<script src="assets/att.js"></script>
 <?php endif; ?>
 <?php if ($canReopen): ?>
 <form method="post" action="<?= e(url('att_reopen')) ?>" class="card">
@@ -54,3 +78,4 @@
   <button class="btn alt" type="submit">Reopen</button>
 </form>
 <?php endif; ?>
+<script src="assets/att.js"></script>

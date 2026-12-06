@@ -142,3 +142,9 @@ table.plain .num{text-align:right;font-variant-numeric:tabular-nums;white-space:
 .arow .xbtn{min-width:3.6rem;min-height:2.75rem}
 .arow .xnote{flex-basis:100%}
 .liqthumb{width:56px;height:44px;object-fit:cover;border:1px solid var(--line);border-radius:6px;vertical-align:middle}
+/* Activities: delete button, group photo, 20-minute countdown */
+.btn.danger{background:var(--bad);color:#fff}
+.gphoto img{display:block;width:100%;max-width:520px;max-height:360px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.gphoto input[type=file]{padding:8px}
+.timer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.timer .left{font-variant-numeric:tabular-nums}
