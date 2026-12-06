@@ -7,7 +7,7 @@
 //   php m.php rm  <token>                  old server: delete the bundle
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { exit; }
-const NEW_BASE = '/home/u660907110/domains/jmtechnologies.net/public_html/portal';
+const NEW_BASE = '/home/u660907110/domains/portal.jmtechnologies.net/public_html';
 const OLD_BASE = '/home/u752367627/domains/close-lightpink-hummingbird-75.hostingersite.com';
 const OLD_URL  = 'https://close-lightpink-hummingbird-75.hostingersite.com';
 $mode = $argv[1] ?? '';

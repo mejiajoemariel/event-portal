@@ -1,6 +1,6 @@
 # Releasing the portal
 
-Live site: https://portal.jmtechnologies.net (Hostinger, document root `public_html/portal`).
+Live site: https://portal.jmtechnologies.net (Hostinger, document root `domains/portal.jmtechnologies.net/public_html`).
 
 1. Commit changes to `main`.
 2. Run `deploy/release.sh`. It pushes the served layout to the `release` branch.
