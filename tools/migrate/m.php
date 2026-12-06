@@ -96,6 +96,13 @@ if ($mode === 'imp' && $okTok($tok) && strlen($pass) >= 16) {
     exit;
 }
 
+if ($mode === 'when') {
+    $pdo = $pdoFor($tok === 'old' ? OLD_BASE : NEW_BASE);
+    $pdo->exec("SET time_zone = '+08:00'");
+    echo $pdo->query("SELECT CONCAT('now=', NOW(), ' last_activity=', (SELECT MAX(created_at) FROM audit_log), ' audit_rows=', (SELECT COUNT(*) FROM audit_log), ' payments=', (SELECT COUNT(*) FROM payments), ' last_payment=', (SELECT MAX(paid_at) FROM payments))")->fetchColumn() . "\n";
+    exit;
+}
+
 if ($mode === 'chk') {
     $pdo = $pdoFor(NEW_BASE);
     $out = [];
