@@ -71,6 +71,34 @@ const DDL_ATT_MARKS = "CREATE TABLE attendance_marks (
   PRIMARY KEY (sheet_id, enrollment_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
 
+const DDL_ACTIVITIES = "CREATE TABLE event_activities (
+  id          INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  event_id    INT UNSIGNED NOT NULL,
+  name        VARCHAR(100) NOT NULL,
+  starts_at   DATETIME NOT NULL,
+  venue       VARCHAR(120) NOT NULL,
+  created_by  INT UNSIGNED NOT NULL,
+  created_at  DATETIME NOT NULL,
+  KEY idx_act_event (event_id, starts_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
+
+const DDL_ATT_DISPUTES = "CREATE TABLE attendance_disputes (
+  id            INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  sheet_id      INT UNSIGNED NOT NULL,
+  enrollment_id INT UNSIGNED NOT NULL,
+  student_id    INT UNSIGNED NOT NULL,
+  current_status VARCHAR(10) NULL,
+  wanted        ENUM('present','late','excused','absent') NOT NULL,
+  reason        VARCHAR(255) NOT NULL,
+  status        ENUM('open','accepted','rejected') NOT NULL DEFAULT 'open',
+  created_at    DATETIME NOT NULL,
+  resolved_by   INT UNSIGNED NULL,
+  resolved_at   DATETIME NULL,
+  resolve_note  VARCHAR(255) NULL,
+  UNIQUE KEY uq_dispute (sheet_id, enrollment_id),
+  KEY idx_dispute_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
+
 const DDL_LIQ_REPORTS = "CREATE TABLE liquidation_reports (
   id            INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   request_id    INT UNSIGNED NOT NULL,
@@ -159,6 +187,13 @@ function schema_steps(): array
         }],
         'att_sheets' => ['Attendance sheets', static fn() => table_exists('attendance_sheets'), static fn() => db()->exec(DDL_ATT_SHEETS)],
         'att_marks' => ['Attendance marks', static fn() => table_exists('attendance_marks'), static fn() => db()->exec(DDL_ATT_MARKS)],
+        'activities' => ['Activities under events (attendance per activity)', static fn() => table_exists('event_activities'), static fn() => db()->exec(DDL_ACTIVITIES)],
+        'att_sheet_activity' => ['Attendance per activity: 20-minute window and group photo', static fn() => !table_exists('attendance_sheets') || col_exists('attendance_sheets', 'activity_id'), static function () {
+            db()->exec("ALTER TABLE attendance_sheets ADD COLUMN activity_id INT UNSIGNED NOT NULL DEFAULT 0 AFTER event_id, ADD COLUMN closes_at DATETIME NULL,
+                        ADD COLUMN auto_closed TINYINT(1) NOT NULL DEFAULT 0, ADD COLUMN photo_path VARCHAR(80) NULL, ADD COLUMN photo_at DATETIME NULL,
+                        DROP INDEX uq_att_sheet, ADD UNIQUE KEY uq_att_sheet (event_id, activity_id, section)");
+        }],
+        'att_disputes' => ['Attendance disputes (students report a wrong mark)', static fn() => table_exists('attendance_disputes'), static fn() => db()->exec(DDL_ATT_DISPUTES)],
         'turnover_setting' => ['Turnover setting', static fn() => (bool)q("SELECT 1 FROM settings WHERE key_name = 'require_turnover'")->fetch(),
             static fn() => q("INSERT IGNORE INTO settings (key_name, value) VALUES ('require_turnover', '1')")],
     ];
@@ -197,5 +232,6 @@ function phase6_ready(): bool
 function att_ready(): bool
 {
     static $ok = null;
-    return $ok ??= table_exists('attendance_sheets') && table_exists('attendance_marks');
+    return $ok ??= table_exists('attendance_sheets') && table_exists('attendance_marks') && col_exists('attendance_sheets', 'activity_id')
+        && table_exists('event_activities') && table_exists('attendance_disputes');
 }

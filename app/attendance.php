@@ -1,21 +1,164 @@
 <?php
 declare(strict_types=1);
 
-// Attendance: the class president/adviser marks each student for an event; a closed sheet is the official record.
+// Attendance: the class president/adviser marks each student for an event or for one activity of an event;
+// a closed sheet is the official record.
 
 const ATT_STATUS = ['present' => ['Present', 'ok'], 'late' => ['Late', 'warn'], 'excused' => ['Excused', 'info'], 'absent' => ['Absent', 'bad']];
+const ATT_WINDOW_MIN    = 20;    // an activity sheet closes by itself this many minutes after it is opened
+const ATT_OPEN_EARLY_MIN = 30;   // a president may open it this many minutes before the activity starts
+const ATT_OPEN_LATE_MIN = 180;   // ... and no later than this many minutes after it starts
+const ATT_DISPUTE_HOURS = 24;    // a student may report a wrong mark for this long after the sheet closes
+
+/** Closes every activity sheet whose 20 minutes are over. Students not marked by then are recorded as Absent. */
+function att_autoclose(): void
+{
+    $due = q("SELECT id, opened_by, closes_at FROM attendance_sheets WHERE status = 'open' AND closes_at IS NOT NULL AND closes_at <= ?", [now()])->fetchAll();
+    foreach ($due as $d) {
+        $pdo = db();
+        $pdo->beginTransaction();
+        try {
+            $s = q("SELECT a.*, ev.term_id FROM attendance_sheets a JOIN events ev ON ev.id = a.event_id WHERE a.id = ? AND a.status = 'open' FOR UPDATE", [$d['id']])->fetch();
+            if (!$s) {
+                $pdo->rollBack();
+                continue;
+            }
+            $n = q("INSERT INTO attendance_marks (sheet_id, enrollment_id, status, note, marked_by, marked_at)
+                    SELECT ?, en.id, 'absent', 'Not marked before the time ran out', ?, ? FROM enrollments en
+                    WHERE en.term_id = ? AND en.section = ? AND en.status = 'enrolled'
+                      AND NOT EXISTS (SELECT 1 FROM attendance_marks m WHERE m.sheet_id = ? AND m.enrollment_id = en.id)",
+                [$s['id'], $s['opened_by'], $s['closes_at'], $s['term_id'], $s['section'], $s['id']])->rowCount();
+            q("UPDATE attendance_sheets SET status = 'closed', closed_by = NULL, closed_at = closes_at, auto_closed = 1 WHERE id = ?", [$s['id']]);
+            audit(null, 'attendance_auto_closed', 'attendance', $s['id'], ['section' => $s['section'], 'unmarked_set_absent' => $n, 'photo' => $s['photo_path'] ? 'yes' : 'no']);
+            $pdo->commit();
+        } catch (Throwable $e) {
+            $pdo->rollBack();
+            error_log('Attendance auto-close failed: ' . $e->getMessage());
+        }
+    }
+}
+
+function act_load(int $id): ?array
+{
+    $a = q('SELECT a.*, ev.name AS event_name, ev.term_id, ev.status AS event_status FROM event_activities a JOIN events ev ON ev.id = a.event_id WHERE a.id = ?', [$id])->fetch();
+    return $a ?: null;
+}
+
+/** [can open now, reason when not] for a class president and an activity. */
+function act_open_window(array $a): array
+{
+    $start = strtotime($a['starts_at']);
+    $t = time();
+    if ($t < $start - ATT_OPEN_EARLY_MIN * 60) {
+        return [false, 'Opens ' . date('M j, g:i A', $start - ATT_OPEN_EARLY_MIN * 60)];
+    }
+    if ($t > $start + ATT_OPEN_LATE_MIN * 60) {
+        return [false, 'Too late to open'];
+    }
+    return [true, ''];
+}
+
+function fmt_dt(?string $dt): string
+{
+    return $dt ? date('M j, Y g:i A', strtotime($dt)) : '';
+}
+
+function fmt_time(?string $dt): string
+{
+    return $dt ? date('g:i A', strtotime($dt)) : '';
+}
+
+function att_photo_dir(): string
+{
+    $d = STORAGE_ROOT . '/attendance';
+    if (!is_dir($d)) {
+        @mkdir($d, 0750, true);
+    }
+    return $d;
+}
+
+/** Stores the section's group photo (shrunk to 1600 px on the long side). Returns the file name. */
+function save_group_photo(int $sheetId, ?array $file): string
+{
+    if (!$file || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+        throw new RuntimeException('Take or choose the group photo first.');
+    }
+    if (in_array($file['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) || $file['size'] > 10 * 1024 * 1024) {
+        throw new RuntimeException('The photo is larger than 10 MB. Use a lower camera quality setting.');
+    }
+    if ($file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
+        throw new RuntimeException('The upload failed. Please try again.');
+    }
+    $info = @getimagesize($file['tmp_name']);
+    if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) {
+        throw new RuntimeException('Upload a JPG, PNG, or WebP photo.');
+    }
+    if ($info[0] * $info[1] > 50000000) {
+        throw new RuntimeException('The photo is too large. Use a lower camera quality setting.');
+    }
+    $name = 'g' . $sheetId . '_' . bin2hex(random_bytes(8)) . '.jpg';
+    $dst = att_photo_dir() . '/' . $name;
+    if (!function_exists('imagecreatefromstring')) {
+        if ($info[2] !== IMAGETYPE_JPEG || !move_uploaded_file($file['tmp_name'], $dst)) {
+            throw new RuntimeException('This server cannot resize photos. Upload a JPG photo.');
+        }
+        @chmod($dst, 0640);
+        return $name;
+    }
+    $img = @imagecreatefromstring((string)file_get_contents($file['tmp_name']));
+    if (!$img) {
+        throw new RuntimeException('This photo could not be read. Try another one.');
+    }
+    if ($info[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
+        $ex = @exif_read_data($file['tmp_name']);
+        $deg = [3 => 180, 6 => -90, 8 => 90][(int)($ex['Orientation'] ?? 1)] ?? 0;
+        if ($deg && ($rot = imagerotate($img, $deg, 0))) {
+            $img = $rot;
+        }
+    }
+    $w = imagesx($img);
+    $h = imagesy($img);
+    $k = min(1, 1600 / max($w, $h));
+    $nw = max(1, (int)round($w * $k));
+    $nh = max(1, (int)round($h * $k));
+    $out = imagecreatetruecolor($nw, $nh);
+    imagefill($out, 0, 0, imagecolorallocate($out, 255, 255, 255));
+    imagecopyresampled($out, $img, 0, 0, 0, 0, $nw, $nh, $w, $h);
+    ob_start();
+    imagejpeg($out, null, 80);
+    $bytes = (string)ob_get_clean();
+    if ($bytes === '' || file_put_contents($dst, $bytes) === false) {
+        throw new RuntimeException('The photo could not be saved.');
+    }
+    @chmod($dst, 0640);
+    return $name;
+}
+
+function att_open_disputes(): int
+{
+    return (int)q("SELECT COUNT(*) FROM attendance_disputes WHERE status = 'open'")->fetchColumn();
+}
 
 function att_sheet_load(int $id): ?array
 {
-    $s = q('SELECT a.*, ev.name AS event_name, ev.event_date, ev.term_id, u.full_name AS opened_name, c.full_name AS closed_name
+    $s = q('SELECT a.*, ev.name AS event_name, ev.event_date, ev.term_id, u.full_name AS opened_name, c.full_name AS closed_name,
+                   act.name AS act_name, act.starts_at AS act_starts, act.venue AS act_venue
             FROM attendance_sheets a JOIN events ev ON ev.id = a.event_id JOIN users u ON u.id = a.opened_by LEFT JOIN users c ON c.id = a.closed_by
+            LEFT JOIN event_activities act ON act.id = a.activity_id
             WHERE a.id = ?', [$id])->fetch();
     return $s ?: null;
 }
 
 function att_can_mark(array $s, array $u): bool
 {
-    return $u['role'] === 'class_officer' && $s['status'] === 'open' && $s['section'] === $u['section'];
+    return $u['role'] === 'class_officer' && $s['status'] === 'open' && $s['section'] === $u['section']
+        && ($s['closes_at'] === null || $s['closes_at'] > now());
+}
+
+/** "Intramurals" or "Intramurals – Cheer dance". */
+function att_title(array $s): string
+{
+    return $s['event_name'] . (!empty($s['act_name']) ? ' – ' . $s['act_name'] : '');
 }
 
 function att_can_view(array $s, array $u): bool

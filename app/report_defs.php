@@ -156,7 +156,8 @@ function report_build(string $type, array $p, array $u): array|string
                 return 'Choose an event.';
             }
             $scope = $u['role'] === 'class_officer' ? $u['section'] : null;
-            $sheets = q('SELECT a.*, ev.term_id FROM attendance_sheets a JOIN events ev ON ev.id = a.event_id WHERE a.event_id = ? ORDER BY a.section', [$evId])->fetchAll();
+            $sheets = q('SELECT a.*, ev.term_id, act.name AS act_name FROM attendance_sheets a JOIN events ev ON ev.id = a.event_id
+                         LEFT JOIN event_activities act ON act.id = a.activity_id WHERE a.event_id = ? ORDER BY act.starts_at, a.activity_id, a.section', [$evId])->fetchAll();
             $sumRows = [];
             $detail = [];
             foreach ($sheets as $sh) {
@@ -165,13 +166,13 @@ function report_build(string $type, array $p, array $u): array|string
                 }
                 $roster = att_roster($sh);
                 $cn = att_counts($roster);
-                $sumRows[] = [$sh['section'], $sh['status'] === 'closed' ? 'Closed' : 'In progress (not official)', (string)$cn['present'], (string)$cn['late'], (string)$cn['excused'], (string)$cn['absent'], (string)$cn['unmarked'], att_pct(att_rate($cn))];
+                $sumRows[] = [(string)($sh['act_name'] ?? 'Whole event'), $sh['section'], $sh['status'] === 'closed' ? 'Closed' : 'In progress (not official)', (string)$cn['present'], (string)$cn['late'], (string)$cn['excused'], (string)$cn['absent'], (string)$cn['unmarked'], att_pct(att_rate($cn))];
                 foreach ($roster as $r) {
-                    $detail[] = [$sh['section'], $r['student_no'], $r['lastname'] . ', ' . $r['firstname'], isset(ATT_STATUS[$r['status'] ?? '']) ? ATT_STATUS[$r['status']][0] : 'Not marked', (string)($r['note'] ?? '')];
+                    $detail[] = [(string)($sh['act_name'] ?? 'Whole event'), $sh['section'], $r['student_no'], $r['lastname'] . ', ' . $r['firstname'], isset(ATT_STATUS[$r['status'] ?? '']) ? ATT_STATUS[$r['status']][0] : 'Not marked', (string)($r['note'] ?? '')];
                 }
             }
-            $t[] = ['title' => 'Totals per section', 'head' => ['Section', 'Sheet', 'Present', 'Late', 'Excused', 'Absent', 'Not marked', 'Rate'], 'money' => [], 'rows' => $sumRows, 'foot' => null];
-            $t[] = ['title' => 'Each student', 'head' => ['Section', 'Student no.', 'Student', 'Status', 'Reason'], 'money' => [], 'rows' => $detail, 'foot' => null];
+            $t[] = ['title' => 'Totals per section', 'head' => ['Activity', 'Section', 'Sheet', 'Present', 'Late', 'Excused', 'Absent', 'Not marked', 'Rate'], 'money' => [], 'rows' => $sumRows, 'foot' => null];
+            $t[] = ['title' => 'Each student', 'head' => ['Activity', 'Section', 'Student no.', 'Student', 'Status', 'Reason'], 'money' => [], 'rows' => $detail, 'foot' => null];
             return ['title' => 'Attendance: ' . $ev['name'], 'sub' => $sub . ' · Rate = (present + late) ÷ everyone except excused.', 'tables' => $t];
 
         case 'att_student':
