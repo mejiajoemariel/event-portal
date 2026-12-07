@@ -35,7 +35,7 @@ $events = q("SELECT ev.id, ev.name, ev.event_date, a.id AS sheet_id, a.status AS
              FROM events ev LEFT JOIN attendance_sheets a ON a.event_id = ev.id AND a.activity_id = 0 AND a.section = ?
              WHERE ev.term_id = ? AND ev.status = 'open' ORDER BY ev.event_date IS NULL, ev.event_date DESC, ev.id DESC", [$me['section'], $term['id']])->fetchAll();
 $acts = q("SELECT act.*, ev.name AS event_name, s.id AS sheet_id, s.status AS sheet_status, s.closes_at, s.photo_path
-           FROM event_activities act JOIN events ev ON ev.id = act.event_id AND ev.term_id = ? AND ev.status = 'open'
+           FROM event_activities act JOIN events ev ON ev.id = act.event_id AND ev.term_id = ? AND ev.status <> 'closed'
            LEFT JOIN attendance_sheets s ON s.activity_id = act.id AND s.section = ?
            ORDER BY act.starts_at, act.id", [$term['id'], $me['section']])->fetchAll();
 render('attendance', compact('term', 'events', 'acts'), 'Take attendance');

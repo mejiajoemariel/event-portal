@@ -47,10 +47,11 @@ function act_load(int $id): ?array
 function att_autoopen(): void
 {
     $due = q("SELECT act.id, act.event_id, act.name, act.starts_at, act.created_by, ev.term_id, ev.name AS event_name
-              FROM event_activities act JOIN events ev ON ev.id = act.event_id AND ev.status = 'open'
+              FROM event_activities act JOIN events ev ON ev.id = act.event_id AND ev.status <> 'closed'
               JOIN terms t ON t.id = ev.term_id AND t.is_current = 1
-              WHERE act.starts_at <= ? AND EXISTS (SELECT 1 FROM enrollments en WHERE en.term_id = ev.term_id AND en.status = 'enrolled'
-                    AND NOT EXISTS (SELECT 1 FROM attendance_sheets s WHERE s.activity_id = act.id AND s.section = en.section))", [now()])->fetchAll();
+              WHERE act.starts_at <= ? AND act.starts_at > ? AND EXISTS (SELECT 1 FROM enrollments en WHERE en.term_id = ev.term_id AND en.status = 'enrolled'
+                    AND NOT EXISTS (SELECT 1 FROM attendance_sheets s WHERE s.activity_id = act.id AND s.section = en.section))",
+        [now(), date('Y-m-d H:i:s', time() - ATT_WINDOW_MIN * 60)])->fetchAll();   // only during the 20 minutes
     foreach ($due as $a) {
         $closes = date('Y-m-d H:i:s', strtotime($a['starts_at']) + ATT_WINDOW_MIN * 60);
         $secs = q("SELECT DISTINCT en.section FROM enrollments en WHERE en.term_id = ? AND en.status = 'enrolled'

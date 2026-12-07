@@ -3,7 +3,7 @@
 $me = require_role(['chair', 'admin', 'org_adviser', 'auditor']);
 $canEdit = in_array($me['role'], ['chair', 'admin'], true);
 $term = current_term();
-$events = q("SELECT id, name, event_date, status FROM events WHERE term_id = ? AND status <> 'closed' ORDER BY event_date IS NULL, event_date DESC, id DESC", [$term['id']])->fetchAll();
+$events = q("SELECT id, name, event_date, status FROM events WHERE term_id = ? AND status <> 'closed' ORDER BY status = 'open' DESC, event_date IS NULL, event_date DESC, id DESC", [$term['id']])->fetchAll();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
@@ -54,16 +54,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $startsAt = $dt->format('Y-m-d H:i:00');
     if ($id) {
         $a = act_load($id);
-        if (!$a || (int)$a['event_id'] !== $eid) {
+        if (!$a) {
             redirect('att_activities', ['event' => $eid]);
         }
         $taken = (bool)q('SELECT 1 FROM attendance_sheets WHERE activity_id = ?', [$id])->fetch();
+        if ($taken && (int)$a['event_id'] !== $eid) {
+            flash('error', 'Attendance was already taken for this activity, so it cannot move to another event.');
+            redirect('att_activities', ['event' => $a['event_id'], 'edit' => $id]);
+        }
         if ($taken && $startsAt !== $a['starts_at']) {
             flash('error', 'Attendance was already taken for this activity, so its date and time can no longer change. You can still fix the name or venue.');
             redirect('att_activities', ['event' => $eid, 'edit' => $id]);
         }
-        q('UPDATE event_activities SET name = ?, starts_at = ?, venue = ? WHERE id = ?', [$name, $startsAt, $venue, $id]);
-        audit((int)$me['id'], 'activity_updated', 'activity', $id, ['event' => $ev['name'], 'from' => [$a['name'], $a['starts_at'], $a['venue']], 'to' => [$name, $startsAt, $venue]]);
+        q('UPDATE event_activities SET event_id = ?, name = ?, starts_at = ?, venue = ? WHERE id = ?', [$eid, $name, $startsAt, $venue, $id]);
+        audit((int)$me['id'], 'activity_updated', 'activity', $id, ['event' => $ev['name'], 'from' => [$a['event_name'], $a['name'], $a['starts_at'], $a['venue']], 'to' => [$ev['name'], $name, $startsAt, $venue]]);
         flash('ok', 'Activity updated.');
     } else {
         q('INSERT INTO event_activities (event_id, name, starts_at, venue, created_by, created_at) VALUES (?,?,?,?,?,?)', [$eid, $name, $startsAt, $venue, $me['id'], now()]);
