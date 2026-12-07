@@ -1,5 +1,5 @@
 <h1>Take attendance</h1>
-<p class="sub"><?= e(term_label($term)) ?> · <?= e($me['section'] ?? '') ?></p>
+<p class="sub"><?= e(term_label($term)) ?> · <?= e((string)(current_user()['section'] ?? '')) ?></p>
 <?php if ($acts): ?>
 <div class="card">
   <h2>Activities</h2>

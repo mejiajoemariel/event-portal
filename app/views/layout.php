@@ -27,6 +27,10 @@
   </div>
   <?php endif; ?>
 </header>
+<?php if ($u && !empty($u['preview'])): ?>
+<div class="preview-bar noprint" role="status"><span>Preview: <strong><?= e(PREVIEW_ROLES[$u['role']]) ?></strong> of <strong><?= e((string)$u['section']) ?></strong> · read-only, nothing is saved</span>
+  <span><a href="<?= e(url('preview')) ?>">Change</a> <form method="post" action="<?= e(url('preview')) ?>" class="inline"><?= csrf_field() ?><input type="hidden" name="action" value="stop"><button class="btn small" type="submit">Exit preview</button></form></span></div>
+<?php endif; ?>
 <main class="wrap">
 <?php foreach (take_flash() as $f): ?>
   <div class="flash <?= e($f['type']) ?>" role="status"><?= e($f['msg']) ?></div>

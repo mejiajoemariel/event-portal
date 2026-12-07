@@ -317,3 +317,6 @@ Update to 10g: each expense line now records the **store name** and **receipt / 
 - **Student reports (disputes):** under My attendance, a student can report their own wrong mark within 24 hours of submission. The program chair accepts (the mark is changed) or rejects with a reason under **Attendance disputes**, which also counts accepted corrections per class president.
 - Events without activities keep the old whole-event attendance.
 - Database change: run **System upgrade** (or `php app/upgrade_cli.php`, or `database/upgrade_activities.sql`).
+
+### 10m. View as class officer (program chair)
+Program chair (and admin) → **View as class officer**: pick Class President or Class Treasurer and a section to see exactly their screens. It is read-only: anything tapped is not saved. A brown bar at the top shows the preview; press **Exit preview** to return. Starting and ending a preview is recorded in the audit log.
