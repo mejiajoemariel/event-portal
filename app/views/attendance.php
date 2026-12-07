@@ -11,6 +11,8 @@
     <?php if ($a['sheet_id']): $open = $a['sheet_status'] === 'open'; ?>
       <span class="tag <?= $open ? 'warn' : 'ok' ?>"><?= $open ? 'Open until ' . e(fmt_time($a['closes_at'])) : 'Closed' ?></span>
       <a class="btn small" href="<?= e(url('att_sheet', ['id' => $a['sheet_id']])) ?>"><?= $open ? 'Continue' : 'View' ?></a>
+    <?php elseif (strtotime($a['starts_at']) + ATT_WINDOW_MIN * 60 <= time()): ?>
+      <span class="tag bad">Not opened</span>
     <?php else: ?>
       <span class="subtle">Opens <?= e(date('Y-m-d', strtotime($a['starts_at'])) === date('Y-m-d') ? 'at ' . fmt_time($a['starts_at']) : fmt_dt($a['starts_at'])) ?></span>
     <?php endif; ?>

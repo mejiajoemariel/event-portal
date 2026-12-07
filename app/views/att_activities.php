@@ -2,11 +2,11 @@
 <p class="sub"><?= e(term_label($term)) ?> · Attendance opens for every section at the activity's start time and closes by itself <?= ATT_WINDOW_MIN ?> minutes later.</p>
 <?php if (!$events): ?><div class="flash info">There is no event yet. Create the event first under Events and fees.</div><?php else: ?>
 <form method="get" action="index.php" class="card bar"><input type="hidden" name="p" value="att_activities">
-  <div><label for="ev">Event</label><select id="ev" name="event"><?php foreach ($events as $x): ?><option value="<?= (int)$x['id'] ?>" <?= $ev && (int)$ev['id'] === (int)$x['id'] ? 'selected' : '' ?>><?= e($x['name']) ?></option><?php endforeach; ?></select></div>
+  <div><label for="ev">Event</label><select id="ev" name="event"><?php foreach ($events as $x): ?><option value="<?= (int)$x['id'] ?>" <?= $ev && (int)$ev['id'] === (int)$x['id'] ? 'selected' : '' ?>><?= e($x['name']) ?><?= $x['status'] !== 'open' ? ' (' . e($x['status']) . ')' : '' ?></option><?php endforeach; ?></select></div>
   <button class="btn small" type="submit">Show</button></form>
 <?php if ($ev): ?>
 <div class="card">
-  <h2><?= e($ev['name']) ?>: <?= count($acts) ?> activit<?= count($acts) === 1 ? 'y' : 'ies' ?></h2>
+  <h2><?= e($ev['name']) ?><?= $ev['status'] !== 'open' ? ' <span class="tag warn">' . e(ucfirst($ev['status'])) . '</span>' : '' ?>: <?= count($acts) ?> activit<?= count($acts) === 1 ? 'y' : 'ies' ?></h2>
   <?php foreach ($acts as $a): ?>
   <div class="row-item">
     <span><strong><?= e($a['name']) ?></strong><br><small class="subtle"><?= e(fmt_dt($a['starts_at'])) ?> · <?= e($a['venue']) ?></small><br>
@@ -28,7 +28,8 @@
 <div class="card" id="form">
   <h2><?= $edit ? 'Edit activity' : 'Add an activity' ?></h2>
   <form method="post" action="<?= e(url('att_activities')) ?>" class="grid">
-    <?= csrf_field() ?><input type="hidden" name="event" value="<?= (int)$ev['id'] ?>"><?php if ($edit): ?><input type="hidden" name="id" value="<?= (int)$edit['id'] ?>"><?php endif; ?>
+    <?= csrf_field() ?><?php if ($edit): ?><input type="hidden" name="id" value="<?= (int)$edit['id'] ?>"><?php endif; ?>
+    <div class="full"><label for="ae">Event</label><select id="ae" name="event"><?php foreach ($events as $x): ?><option value="<?= (int)$x['id'] ?>" <?= (int)$ev['id'] === (int)$x['id'] ? 'selected' : '' ?>><?= e($x['name']) ?><?= $x['status'] !== 'open' ? ' (' . e($x['status']) . ')' : '' ?></option><?php endforeach; ?></select></div>
     <div class="full"><label for="an">Activity</label><input id="an" name="name" maxlength="100" required placeholder="e.g. Opening parade, Cheer dance, Basketball finals" value="<?= e($edit['name'] ?? '') ?>"></div>
     <div><label for="ad">Date</label><input id="ad" name="date" type="date" required value="<?= e($edit ? date('Y-m-d', strtotime($edit['starts_at'])) : (string)($ev['event_date'] ?? '')) ?>"></div>
     <div><label for="at">Start time</label><input id="at" name="time" type="time" required value="<?= e($edit ? date('H:i', strtotime($edit['starts_at'])) : '') ?>"></div>
