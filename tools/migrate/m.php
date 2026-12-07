@@ -103,6 +103,20 @@ if ($mode === 'when') {
     exit;
 }
 
+if ($mode === 'acts') {
+    $pdo = $pdoFor(NEW_BASE);
+    foreach ($pdo->query("SELECT a.id, a.name, a.starts_at, a.venue, ev.id AS eid, ev.name AS ev, ev.status, ev.term_id, t.is_current,
+                                 (SELECT COUNT(*) FROM attendance_sheets s WHERE s.activity_id = a.id) AS sheets
+                          FROM event_activities a JOIN events ev ON ev.id = a.event_id LEFT JOIN terms t ON t.id = ev.term_id ORDER BY a.id") as $r) {
+        echo json_encode($r), "\n";
+    }
+    foreach ($pdo->query("SELECT id, name, status, term_id, event_date FROM events ORDER BY id") as $r) {
+        echo 'EV ', json_encode($r), "\n";
+    }
+    echo 'NOW ', $pdo->query('SELECT NOW()')->fetchColumn(), "\n";
+    exit;
+}
+
 if ($mode === 'chk') {
     $pdo = $pdoFor(NEW_BASE);
     $out = [];
