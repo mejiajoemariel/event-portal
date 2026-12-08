@@ -101,8 +101,8 @@ function save_group_photo(int $sheetId, ?array $file): string
     if (!$file || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
         throw new RuntimeException('Take or choose the group photo first.');
     }
-    if (in_array($file['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) || $file['size'] > 10 * 1024 * 1024) {
-        throw new RuntimeException('The photo is larger than 10 MB. Use a lower camera quality setting.');
+    if (in_array($file['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) || $file['size'] > 25 * 1024 * 1024) {
+        throw new RuntimeException('The photo is too large. Try again; the portal shrinks it before sending.');
     }
     if ($file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
         throw new RuntimeException('The upload failed. Please try again.');
@@ -111,7 +111,7 @@ function save_group_photo(int $sheetId, ?array $file): string
     if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) {
         throw new RuntimeException('Upload a JPG, PNG, or WebP photo.');
     }
-    if ($info[0] * $info[1] > 50000000) {
+    if ($info[0] * $info[1] > 120000000) {
         throw new RuntimeException('The photo is too large. Use a lower camera quality setting.');
     }
     $name = 'g' . $sheetId . '_' . bin2hex(random_bytes(8)) . '.jpg';
@@ -123,6 +123,7 @@ function save_group_photo(int $sheetId, ?array $file): string
         @chmod($dst, 0640);
         return $name;
     }
+    @ini_set('memory_limit', '512M');                     // a phone photo can need a few hundred MB to decode
     $img = @imagecreatefromstring((string)file_get_contents($file['tmp_name']));
     if (!$img) {
         throw new RuntimeException('This photo could not be read. Try another one.');

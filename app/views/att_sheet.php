@@ -15,13 +15,14 @@
     <p><span class="tag bad">No group photo</span></p>
   <?php endif; ?>
   <?php if ($canMark): ?>
-  <form method="post" action="<?= e(url('att_photo')) ?>" enctype="multipart/form-data">
+  <form method="post" action="<?= e(url('att_photo')) ?>" enctype="multipart/form-data" class="gp-form">
     <?= csrf_field() ?><input type="hidden" name="sheet" value="<?= (int)$s['id'] ?>">
-    <label for="gp"><?= $s['photo_path'] ? 'Replace the photo' : 'Take a photo of the whole section at the venue' ?></label>
-    <input id="gp" type="file" name="photo" accept="image/*" capture="environment" required>
-    <button class="btn small" type="submit">Upload photo</button>
+    <label for="gp" class="btn gp-pick"><?= $s['photo_path'] ? 'Replace the photo' : 'Take or choose the group photo' ?></label>
+    <input id="gp" class="gp-file" type="file" name="photo" accept="image/*" required>
+    <p class="gp-status" aria-live="polite"></p>
+    <button class="btn small alt gp-send" type="submit">Upload photo</button>
   </form>
-  <p class="hint">Required before you can submit. Everyone you mark Present or Late should be in the photo.</p>
+  <p class="hint">Required before you can submit. Everyone you mark Present or Late should be in the photo. The photo uploads by itself once chosen; wait for "Photo saved".</p>
   <?php endif; ?>
 </div>
 <?php endif; ?>
