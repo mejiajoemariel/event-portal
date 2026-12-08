@@ -79,4 +79,4 @@
   <button class="btn alt" type="submit">Reopen</button>
 </form>
 <?php endif; ?>
-<script src="assets/att.js"></script>
+<script src="<?= e(asset('att.js')) ?>"></script>
