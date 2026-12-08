@@ -24,4 +24,4 @@
   <?php endforeach; ?>
   <div class="sigs"><div>Prepared by<br><br>______________________</div><div>Noted by<br><br>______________________</div></div>
 </div>
-<script src="assets/report.js"></script>
+<script src="<?= e(asset('report.js')) ?>"></script>

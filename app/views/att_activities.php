@@ -42,4 +42,4 @@
 <?php endif; ?>
 <?php endif; ?>
 <?php endif; ?>
-<script src="assets/att.js"></script>
+<script src="<?= e(asset('att.js')) ?>"></script>

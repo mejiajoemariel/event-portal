@@ -133,3 +133,12 @@ function random_password(int $len = 10): string
     }
     return $out;
 }
+
+/** Link to a file in public/assets with its change time, so phones load the new version after an update. */
+function asset(string $file): string
+{
+    static $dir = null;
+    $dir ??= is_dir(APP_ROOT . '/../public/assets') ? APP_ROOT . '/../public/assets' : APP_ROOT . '/../assets';
+    $t = @filemtime($dir . '/' . $file);
+    return 'assets/' . $file . ($t ? '?v=' . $t : '');
+}

@@ -36,4 +36,4 @@
   <p class="hint">A voided receipt stays on record and its number is never reused. The student's balance is restored.</p>
 </div>
 <?php endif; ?>
-<script src="assets/print.js"></script>
+<script src="<?= e(asset('print.js')) ?>"></script>

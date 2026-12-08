@@ -47,4 +47,4 @@
   <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$b['id'] ?>"><input type="hidden" name="action" value="discard">
   <button class="btn small alt" type="submit">Discard this draft</button>
 </form>
-<script src="assets/sheet.js"></script>
+<script src="<?= e(asset('sheet.js')) ?>"></script>
