@@ -117,6 +117,24 @@ if ($mode === 'acts') {
     exit;
 }
 
+if ($mode === 'photos') {
+    $pdo = $pdoFor(NEW_BASE);
+    $pdo->exec("SET time_zone = '+08:00'");
+    foreach ($pdo->query("SELECT s.id, s.activity_id, s.section, s.status, s.auto_closed, s.opened_at, s.closes_at, s.closed_at, s.photo_path, s.photo_at, s.reopen_count
+                          FROM attendance_sheets s WHERE s.activity_id > 0 ORDER BY s.id") as $r) {
+        $r['file'] = $r['photo_path'] ? (is_file(NEW_BASE . '/storage/attendance/' . $r['photo_path']) ? 'ok' : 'MISSING') : '-';
+        echo 'S ', json_encode($r), "\n";
+    }
+    foreach ($pdo->query("SELECT created_at, action, entity_id, user_id, detail FROM audit_log WHERE action LIKE 'attendance%' OR action LIKE 'activity%' ORDER BY id DESC LIMIT 60") as $r) {
+        echo 'A ', json_encode($r), "\n";
+    }
+    foreach (array_merge(glob(NEW_BASE . '/error_log') ?: [], glob(NEW_BASE . '/*/error_log') ?: [], glob(dirname(NEW_BASE) . '/logs/*') ?: [], glob(NEW_BASE . '/storage/*.log') ?: []) as $lf) {
+        echo 'LOG ', $lf, "\n", implode('', array_slice(file($lf) ?: [], -40));
+    }
+    echo 'INI upload_max_filesize=', ini_get('upload_max_filesize'), ' post_max_size=', ini_get('post_max_size'), ' memory_limit=', ini_get('memory_limit'), ' exif=', (int)function_exists('exif_read_data'), "\n";
+    exit;
+}
+
 if ($mode === 'chk') {
     $pdo = $pdoFor(NEW_BASE);
     $out = [];
