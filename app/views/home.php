@@ -1,3 +1,6 @@
+<?php if (email_ready() && empty($u['email_verified_at']) && empty($u['preview'])): ?>
+<div class="flash info">Add your email so you can reset your password yourself if you forget it. <a href="<?= e(url('myemail')) ?>">Add my email</a></div>
+<?php endif; ?>
 <h1>Welcome, <?= e($u['full_name']) ?></h1>
 <p class="sub"><?= e(role_label($u['role'])) ?><?= in_array($u['role'], ['class_officer', 'class_treasurer'], true) && $u['section'] ? ' · ' . e($u['section']) : '' ?></p>
 <?php if (!empty($sum)): ?>
