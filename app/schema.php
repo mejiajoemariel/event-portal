@@ -99,6 +99,21 @@ const DDL_ATT_DISPUTES = "CREATE TABLE attendance_disputes (
   KEY idx_dispute_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
 
+const DDL_USER_TOKENS = "CREATE TABLE user_tokens (
+  id          INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  user_id     INT UNSIGNED NOT NULL,
+  purpose     ENUM('reset','verify') NOT NULL,
+  token_hash  CHAR(64) NOT NULL,
+  email       VARCHAR(190) NULL,
+  created_at  DATETIME NOT NULL,
+  expires_at  DATETIME NOT NULL,
+  used_at     DATETIME NULL,
+  ip          VARCHAR(45) NULL,
+  UNIQUE KEY uq_token (token_hash),
+  KEY idx_token_user (user_id, purpose, created_at),
+  KEY idx_token_ip (ip, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
+
 const DDL_LIQ_REPORTS = "CREATE TABLE liquidation_reports (
   id            INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   request_id    INT UNSIGNED NOT NULL,
@@ -194,6 +209,10 @@ function schema_steps(): array
                         DROP INDEX uq_att_sheet, ADD UNIQUE KEY uq_att_sheet (event_id, activity_id, section)");
         }],
         'att_disputes' => ['Attendance disputes (students report a wrong mark)', static fn() => table_exists('attendance_disputes'), static fn() => db()->exec(DDL_ATT_DISPUTES)],
+        'user_email' => ['Email on accounts (for password reset)', static fn() => col_exists('users', 'email'), static function () {
+            db()->exec('ALTER TABLE users ADD COLUMN email VARCHAR(190) NULL AFTER section, ADD COLUMN email_verified_at DATETIME NULL AFTER email, ADD KEY idx_user_email (email)');
+        }],
+        'user_tokens' => ['Password reset and email verification links', static fn() => table_exists('user_tokens'), static fn() => db()->exec(DDL_USER_TOKENS)],
         'turnover_setting' => ['Turnover setting', static fn() => (bool)q("SELECT 1 FROM settings WHERE key_name = 'require_turnover'")->fetch(),
             static fn() => q("INSERT IGNORE INTO settings (key_name, value) VALUES ('require_turnover', '1')")],
     ];

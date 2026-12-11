@@ -39,6 +39,7 @@ require __DIR__ . '/activity.php';
 require __DIR__ . '/collections.php';
 require __DIR__ . '/attendance.php';
 require __DIR__ . '/report_defs.php';
+require __DIR__ . '/mailer.php';
 
 send_security_headers();
 start_secure_session();

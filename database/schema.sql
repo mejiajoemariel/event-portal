@@ -62,6 +62,8 @@ CREATE TABLE users (
                             'treasurer','auditor','class_officer','student') NOT NULL,
   student_id           INT UNSIGNED NULL,
   section              VARCHAR(40)  NULL,
+  email                VARCHAR(190) NULL,
+  email_verified_at    DATETIME NULL,
   must_change_password TINYINT(1)   NOT NULL DEFAULT 1,
   is_active            TINYINT(1)   NOT NULL DEFAULT 1,
   failed_attempts      TINYINT UNSIGNED NOT NULL DEFAULT 0,
@@ -72,7 +74,23 @@ CREATE TABLE users (
   updated_at           TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uq_username (username),
   UNIQUE KEY uq_user_student (student_id),
+  KEY idx_user_email (email),
   CONSTRAINT fk_user_student FOREIGN KEY (student_id) REFERENCES students(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE user_tokens (
+  id          INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  user_id     INT UNSIGNED NOT NULL,
+  purpose     ENUM('reset','verify') NOT NULL,
+  token_hash  CHAR(64) NOT NULL,
+  email       VARCHAR(190) NULL,
+  created_at  DATETIME NOT NULL,
+  expires_at  DATETIME NOT NULL,
+  used_at     DATETIME NULL,
+  ip          VARCHAR(45) NULL,
+  UNIQUE KEY uq_token (token_hash),
+  KEY idx_token_user (user_id, purpose, created_at),
+  KEY idx_token_ip (ip, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------- Events and fees ----------

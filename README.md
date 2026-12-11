@@ -320,3 +320,10 @@ Update to 10g: each expense line now records the **store name** and **receipt / 
 
 ### 10m. View as class officer (program chair)
 Program chair (and admin) → **View as class officer**: pick Class President or Class Treasurer and a section to see exactly their screens. It is read-only: anything tapped is not saved. A brown bar at the top shows the preview; press **Exit preview** to return. Starting and ending a preview is recorded in the audit log.
+
+### 10n. Forgot password by email
+- Each user adds an email under **My email** (top bar). A confirmation link is sent; the address counts only after it is opened. Students see a reminder on their home page until they do.
+- **Forgot your password?** on the sign-in page: enter the username / student number. If the account has a confirmed email, a one-time link (valid 60 minutes) is sent. The answer is the same either way so no one can test which accounts exist. Limits: 3 links per account and 10 requests per network address per hour.
+- Opening the link lets the user set a new password; it also clears any temporary lock. A "your password was changed" email follows.
+- Mail is sent with PHP mail() from `mail.from` in app/config.php (default no-reply@jmtechnologies.net); links use `app.url` (default https://portal.jmtechnologies.net). With `debug` on, emails are written to storage/mail.log instead.
+- Database change: System upgrade (or `php app/upgrade_cli.php`).

@@ -23,6 +23,7 @@
       </a>
     <?php endif; ?>
     <a href="<?= e(url('password')) ?>">Change password</a>
+    <a href="<?= e(url('myemail')) ?>">My email</a>
     <form method="post" action="<?= e(url('logout')) ?>" class="inline"><?= csrf_field() ?><button class="link" type="submit">Sign out</button></form>
   </div>
   <?php endif; ?>

@@ -9,6 +9,6 @@
     <input id="password" name="password" type="password" autocomplete="current-password" required>
     <button class="btn" type="submit">Sign in</button>
   </form>
-  <p class="hint">Forgot your password? Ask your administrator to reset it.</p>
+  <p class="hint"><a href="<?= e(url('forgot')) ?>">Forgot your password?</a></p>
   <p class="hint"><a href="<?= e(url('privacy')) ?>">Privacy notice</a></p>
 </div>
