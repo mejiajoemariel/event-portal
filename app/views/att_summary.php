@@ -1,5 +1,5 @@
 <h1>Attendance summary</h1>
-<p class="sub"><?= e(term_label($term)) ?> · every activity of the event and each student's totals</p>
+<p class="sub"><?= e(term_label($term)) ?> · every activity of the event and each student's totals<?= $isOfficer ? ' · ' . e($section) : '' ?></p>
 <?php if (!$events): ?><div class="flash info">No attendance has been recorded yet.</div><?php else: ?>
 <form method="get" action="index.php" class="card bar">
   <input type="hidden" name="p" value="att_summary">
