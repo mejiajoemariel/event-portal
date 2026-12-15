@@ -327,3 +327,6 @@ Program chair (and admin) → **View as class officer**: pick Class President or
 - Opening the link lets the user set a new password; it also clears any temporary lock. A "your password was changed" email follows.
 - Mail is sent with PHP mail() from `mail.from` in app/config.php (default no-reply@jmtechnologies.net); links use `app.url` (default https://portal.jmtechnologies.net). With `debug` on, emails are written to storage/mail.log instead.
 - Database change: System upgrade (or `php app/upgrade_cli.php`).
+
+### 10o. Attendance summary
+Menu **Attendance summary** (program chair, admin, auditor, adviser; class presidents see their own section): pick an event to see every student with Present / Late / Excused / Absent totals and one column per activity. Filter by section and by name or student number; **Download as CSV** keeps the filter. Only submitted (closed) attendance is counted; "—" means the section has no submitted sheet for that activity.

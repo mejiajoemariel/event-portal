@@ -19,18 +19,18 @@ const ROLES = [
 const MENUS = [
     'admin' => [
         ['Users and roles', 'users', 1], ['Site activity', 'activity', 1], ['Audit log', 'audit', 1],
-        ['Students', 'students', 2], ['Officer positions', 'positions', 6], ['Activities', 'att_activities', 6], ['Attendance reports', 'att_report', 6], ['Attendance disputes', 'att_disputes', 6], ['Reports', 'reports', 7], ['Upload class list', 'import', 2], ['Terms and settings', 'terms', 2], ['Events and fees', 'events', 3], ['View as class officer', 'preview', 6], ['System upgrade', 'upgrade', 5], ['Go-live check and backup', 'health', 8],
+        ['Students', 'students', 2], ['Officer positions', 'positions', 6], ['Activities', 'att_activities', 6], ['Attendance reports', 'att_report', 6], ['Attendance summary', 'att_summary', 6], ['Attendance disputes', 'att_disputes', 6], ['Reports', 'reports', 7], ['Upload class list', 'import', 2], ['Terms and settings', 'terms', 2], ['Events and fees', 'events', 3], ['View as class officer', 'preview', 6], ['System upgrade', 'upgrade', 5], ['Go-live check and backup', 'health', 8],
     ],
     'chair' => [
         ['Collection dashboard', 'dashboard', 4], ['Unpaid and overdue list', 'unpaid', 4], ['Approve fees', 'fees', 3], ['Events and fees', 'events', 3], ['Payments', 'payments', 3],
         ['Approve disbursements', 'approvals', 5], ['Disbursements', 'disbursements', 5], ['Liquidations', 'liquidations', 5], ['Budgets', 'budgets', 5], ['Collection sheets', 'collections', 6],
-        ['Activities', 'att_activities', 6], ['Attendance reports', 'att_report', 6], ['Attendance disputes', 'att_disputes', 6], ['Reports', 'reports', 7], ['Site activity', 'activity', 1], ['Audit log', 'audit', 1],
+        ['Activities', 'att_activities', 6], ['Attendance reports', 'att_report', 6], ['Attendance summary', 'att_summary', 6], ['Attendance disputes', 'att_disputes', 6], ['Reports', 'reports', 7], ['Site activity', 'activity', 1], ['Audit log', 'audit', 1],
         ['View as class officer', 'preview', 6],
     ],
     'vice_president' => [['Approve disbursements', 'approvals', 5], ['Disbursements', 'disbursements', 5], ['Liquidation reports', 'liquidations', 5], ['Budgets', 'budgets', 5], ['Where the money goes', 'transparency', 4]],
     'org_adviser'    => [
         ['Collection dashboard', 'dashboard', 4], ['Unpaid and overdue list', 'unpaid', 4], ['Approve disbursements', 'approvals', 5], ['Disbursements', 'disbursements', 5], ['Liquidations', 'liquidations', 5],
-        ['Budgets', 'budgets', 5], ['Events and fees', 'events', 3], ['Payments', 'payments', 3], ['Collection sheets', 'collections', 6], ['Activities', 'att_activities', 6], ['Attendance reports', 'att_report', 6], ['Attendance disputes', 'att_disputes', 6], ['Reports', 'reports', 7],
+        ['Budgets', 'budgets', 5], ['Events and fees', 'events', 3], ['Payments', 'payments', 3], ['Collection sheets', 'collections', 6], ['Activities', 'att_activities', 6], ['Attendance reports', 'att_report', 6], ['Attendance summary', 'att_summary', 6], ['Attendance disputes', 'att_disputes', 6], ['Reports', 'reports', 7],
         ['Site activity', 'activity', 1], ['Audit log', 'audit', 1], ['Where the money goes', 'transparency', 4],
     ],
     'governor'       => [['New disbursement request', 'dreq', 5], ['My requests', 'disbursements', 5], ['Budgets', 'budgets', 5], ['Where the money goes', 'transparency', 4]],
@@ -40,10 +40,10 @@ const MENUS = [
     ],
     'auditor' => [
         ['Liquidations to audit', 'liquidations', 5], ['Audit log', 'audit', 1], ['Events and fees', 'events', 3], ['Payments (read only)', 'payments', 3],
-        ['Collection dashboard', 'dashboard', 4], ['Unpaid and overdue list', 'unpaid', 4], ['Collection sheets', 'collections', 6], ['Attendance reports', 'att_report', 6], ['Disbursements (read only)', 'disbursements', 5], ['Budgets', 'budgets', 5], ['Reports', 'reports', 7],
+        ['Collection dashboard', 'dashboard', 4], ['Unpaid and overdue list', 'unpaid', 4], ['Collection sheets', 'collections', 6], ['Attendance reports', 'att_report', 6], ['Attendance summary', 'att_summary', 6], ['Disbursements (read only)', 'disbursements', 5], ['Budgets', 'budgets', 5], ['Reports', 'reports', 7],
     ],
     'secretary'     => [['Liquidation reports', 'liquidations', 5], ['Disbursements', 'disbursements', 5], ['Where the money goes', 'transparency', 4]],
-    'class_officer' => [['Take attendance', 'attendance', 6], ['My section summary', 'att_report', 6], ['Reports', 'reports', 7], ['Where the money goes', 'transparency', 4]],
+    'class_officer' => [['Take attendance', 'attendance', 6], ['My section summary', 'att_report', 6], ['Attendance summary', 'att_summary', 6], ['Reports', 'reports', 7], ['Where the money goes', 'transparency', 4]],
     'class_treasurer' => [['Collect by section', 'collect', 6], ['Collection sheets', 'collections', 6], ['Where the money goes', 'transparency', 4]],
     'student'       => [['My payments', 'mypayments', 4], ['Where the money goes', 'transparency', 4], ['My attendance', 'myattendance', 6]],
 ];
