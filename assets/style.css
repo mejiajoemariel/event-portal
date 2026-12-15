@@ -158,3 +158,7 @@ table.plain .num{text-align:right;font-variant-numeric:tabular-nums;white-space:
 .gp-status{margin:8px 0 0;font-weight:600}
 .gp-status.ok{color:var(--acc)}
 .gp-status.bad{color:var(--bad)}
+/* Attendance summary table */
+.att-sum th,.att-sum td{white-space:nowrap;vertical-align:middle}
+.att-sum .stick{position:sticky;left:0;background:var(--card);z-index:1}
+.att-sum .num{text-align:right}
