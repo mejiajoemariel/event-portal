@@ -1,7 +1,14 @@
 <?php
 // Attendance summary of one event: every student × every activity, with totals. Filter by name or section; download as CSV.
-$me = require_role(['chair', 'admin', 'auditor', 'org_adviser', 'class_officer']);
+$me = require_role(['chair', 'admin', 'auditor', 'org_adviser', 'class_officer', 'student']);
 $term = current_term();
+if ($me['role'] === 'student') {                 // students see their own section only
+    $me['section'] = (string)q("SELECT section FROM enrollments WHERE student_id = ? AND term_id = ? AND status = 'enrolled'", [(int)$me['student_id'], $term['id']])->fetchColumn();
+    if ($me['section'] === '') {
+        render('error', ['code' => 403, 'message' => 'You are not enrolled in a section this term.'], 'Not enrolled');
+        exit;
+    }
+}
 $events = q("SELECT ev.id, ev.name FROM events ev WHERE ev.term_id = ? AND EXISTS (SELECT 1 FROM attendance_sheets a WHERE a.event_id = ev.id)
              ORDER BY ev.event_date IS NULL, ev.event_date DESC, ev.id DESC", [$term['id']])->fetchAll();
 $evId = (int)($_GET['event'] ?? ($events[0]['id'] ?? 0));
@@ -11,7 +18,7 @@ foreach ($events as $x) {
         $ev = $x;
     }
 }
-$isOfficer = $me['role'] === 'class_officer';
+$isOfficer = in_array($me['role'], ['class_officer', 'student'], true);   // locked to their own section
 $section = $isOfficer ? (string)$me['section'] : (string)($_GET['section'] ?? '');
 $name = mb_substr(trim((string)($_GET['q'] ?? '')), 0, 60);
 $sections = q("SELECT DISTINCT section FROM enrollments WHERE term_id = ? AND status = 'enrolled' ORDER BY section", [$term['id']])->fetchAll(PDO::FETCH_COLUMN);

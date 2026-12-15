@@ -45,7 +45,7 @@ const MENUS = [
     'secretary'     => [['Liquidation reports', 'liquidations', 5], ['Disbursements', 'disbursements', 5], ['Where the money goes', 'transparency', 4]],
     'class_officer' => [['Take attendance', 'attendance', 6], ['My section summary', 'att_report', 6], ['Attendance summary', 'att_summary', 6], ['Reports', 'reports', 7], ['Where the money goes', 'transparency', 4]],
     'class_treasurer' => [['Collect by section', 'collect', 6], ['Collection sheets', 'collections', 6], ['Where the money goes', 'transparency', 4]],
-    'student'       => [['My payments', 'mypayments', 4], ['Where the money goes', 'transparency', 4], ['My attendance', 'myattendance', 6]],
+    'student'       => [['My payments', 'mypayments', 4], ['Where the money goes', 'transparency', 4], ['My attendance', 'myattendance', 6], ['Section attendance', 'att_summary', 6]],
 ];
 
 // Student officers keep their own student account. A position (per term) lets them act in that role.

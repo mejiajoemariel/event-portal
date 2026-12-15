@@ -329,4 +329,4 @@ Program chair (and admin) → **View as class officer**: pick Class President or
 - Database change: System upgrade (or `php app/upgrade_cli.php`).
 
 ### 10o. Attendance summary
-Menu **Attendance summary** (program chair, admin, auditor, adviser; class presidents see their own section): pick an event to see every student with Present / Late / Excused / Absent totals and one column per activity. Filter by section and by name or student number; **Download as CSV** keeps the filter. Only submitted (closed) attendance is counted; "—" means the section has no submitted sheet for that activity.
+Menu **Attendance summary** (program chair, admin, auditor, adviser; class presidents and students see their own section, students under **Section attendance**): pick an event to see every student with Present / Late / Excused / Absent totals and one column per activity. Filter by section and by name or student number; **Download as CSV** keeps the filter. Only submitted (closed) attendance is counted; "—" means the section has no submitted sheet for that activity.
